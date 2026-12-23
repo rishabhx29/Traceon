@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ErrorBoundary from '@/components/layout/ErrorBoundary';
 import { LayoutDashboard, Code2, Dna, ShieldAlert, Target } from 'lucide-react';
@@ -32,6 +32,19 @@ export function ProfileDashboardView({ data }: ProfileDashboardViewProps) {
         { id: 'dna', label: 'Engineering DNA', icon: <Dna className="w-4 h-4" /> },
         { id: 'quality', label: 'Code Quality', icon: <ShieldAlert className="w-4 h-4" /> },
     ] as const;
+
+    const handleKeyDown = (e: KeyboardEvent, index: number) => {
+        let next: number;
+        if (e.key === 'ArrowDown') next = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+
+        e.preventDefault();
+        setActiveTab(tabs[next].id);
+        document.getElementById(`tab-${tabs[next].id}`)?.focus();
+    };
 
     const renderTabContent = () => {
         switch (activeTab) {
@@ -161,12 +174,19 @@ export function ProfileDashboardView({ data }: ProfileDashboardViewProps) {
         <div className="flex flex-col lg:flex-row gap-8 w-full">
             {/* Sidebar Navigation */}
             <div className="lg:w-64 shrink-0 mt-6 lg:mt-0">
-                <div className="sticky top-24 flex flex-col gap-2">
-                    {tabs.map((tab) => {
+                <div role="tablist" aria-orientation="vertical" aria-label="Profile sections" className="sticky top-24 flex flex-col gap-2">
+                    {tabs.map((tab, index) => {
                         const isActive = activeTab === tab.id;
                         return (
                             <button
                                 key={tab.id}
+                                type="button"
+                                role="tab"
+                                id={`tab-${tab.id}`}
+                                aria-selected={isActive}
+                                aria-controls="profile-tabpanel"
+                                tabIndex={isActive ? 0 : -1}
+                                onKeyDown={(e) => handleKeyDown(e, index)}
                                 onClick={() => setActiveTab(tab.id as TabId)}
                                 className={`relative flex items-center gap-3 px-4 py-3 rounded-sm transition-all text-sm font-bold font-mono tracking-tight text-left border ${
                                     isActive
@@ -193,7 +213,7 @@ export function ProfileDashboardView({ data }: ProfileDashboardViewProps) {
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 min-w-0">
+            <div id="profile-tabpanel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0} className="flex-1 min-w-0">
                 <AnimatePresence mode="wait">
                     {renderTabContent()}
                 </AnimatePresence>
