@@ -168,13 +168,13 @@ export function ProfileDashboardView({ data }: ProfileDashboardViewProps) {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id as TabId)}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-sm transition-all text-sm font-bold font-mono tracking-tight text-left border \${
+                                className={`relative flex items-center gap-3 px-4 py-3 rounded-sm transition-all text-sm font-bold font-mono tracking-tight text-left border ${
                                     isActive
                                         ? 'bg-amber/10 border-amber/40 text-amber shadow-[inset_0_0_10px_rgba(245,158,11,0.1)]'
                                         : 'bg-surface-1/50 border-stroke/50 text-text-2 hover:bg-surface-2 hover:border-text-3'
                                 }`}
                             >
-                                <div className={`shrink-0 \${isActive ? 'text-amber' : 'text-text-3'}`}>
+                                <div className={`shrink-0 ${isActive ? 'text-amber' : 'text-text-3'}`}>
                                     {tab.icon}
                                 </div>
                                 {tab.label}
