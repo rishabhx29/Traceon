@@ -55,6 +55,7 @@ next-env.d.ts
 /.github/*
 !/.github/ISSUE_TEMPLATE/
 !/.github/PULL_REQUEST_TEMPLATE.md
+!/.github/workflows/
 
 # throwaway / test files
 test-api.mjs
