@@ -1,8 +1,9 @@
 # Contributing to Traceon
 
-Welcome to Traceon!  We're thrilled you want to contribute.
-This guide will walk you through everything you need to get started —
-from setting up your local environment to submitting your first PR.
+Welcome to **Traceon**! We're thrilled you want to contribute.
+This guide covers everything you need to set up your local environment, follow our engineering standards, and open your first pull request.
+
+Please note that this project follows a [Code of Conduct](./CODE_OF_CONDUCT.md). By participating, you agree to uphold it. For security vulnerabilities, please follow our [Security Policy](./SECURITY.md) rather than opening a public issue.
 
 ---
 
@@ -13,87 +14,85 @@ from setting up your local environment to submitting your first PR.
 - [Project Structure](#project-structure)
 - [Environment Variables](#environment-variables)
 - [Local Setup Guide](#local-setup-guide)
+- [Working on the CLI (`packages/traceon`)](#working-on-the-cli-packagestraceon)
+- [Verification & Scripts](#verification--scripts)
 - [Branching Strategy](#branching-strategy)
-- [Before You Submit a PR](#before-you-submit-a-pr)
 - [Submitting a PR](#submitting-a-pr)
 
 ---
 
 ## About the Project
 
-Traceon is a unified analysis platform that maps any codebase into an
-interactive dependency graph and decodes any GitHub developer's engineering
-capability through LLM-powered analysis.
+Traceon is a unified codebase intelligence platform that maps repositories into interactive dependency graphs and evaluates GitHub developer engineering profiles using deterministic static analysis.
 
-It is built for:
-- Open-source contributors navigating unfamiliar repositories
-- Developers onboarding onto new teams
-- Engineering leads evaluating architecture health
-- Hiring managers who need signal beyond résumés and star counts
+It ships in two forms sharing the same analysis core:
+- **Traceon Web** — Next.js App Router platform for repo analysis, interactive graphs, architectural diffs, Traceon AI chat, and Profile DNA dashboards.
+- **Traceon CLI (`traceon-analyzer`)** — Zero-install, offline-first CLI (`npx traceon-analyzer`) that runs locally and launches a `127.0.0.1` interactive graph viewer.
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Framework | Next.js 14 (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| Database | MongoDB Atlas |
-| Auth | NextAuth.js |
-| Graph Rendering | React Flow |
-| AST Parsing | TypeScript Compiler API |
-| LLM | Groq – Llama 3.3 70B |
+| --- | --- |
+| Framework | Next.js 16 (App Router) & React 19 |
+| Language | TypeScript 5.9 |
+| Styling | Tailwind CSS v4 |
+| Database | MongoDB Atlas + Mongoose 8 |
+| Auth | NextAuth.js v4 (Credentials, GitHub, Google) |
+| Graph Rendering | React Flow (`@xyflow/react`), Dagre |
+| 3D & Motion | Three.js / React Three Fiber, Framer Motion, GSAP, Lenis, Anime.js |
+| AST Parsing | TypeScript Compiler API + worker threads + multi-language scanning |
+| Profile DNA | Deterministic hybrid engine (AST metrics, manifest classifier, CURISM/ACID scoring) |
+| AI Chat (optional) | Vercel AI SDK (`ai`) with Groq, Cerebras, and Google Gemini providers |
+| Rate Limiting & Storage | Upstash Redis / Ratelimit, Vercel Blob |
 | Deployment | Vercel |
 
 ---
 
 ## Project Structure
 
-```
-TRACEON/
+```text
+Traceon/
+├── .github/
+│   ├── ISSUE_TEMPLATE/             # Bug report & feature request forms
+│   └── PULL_REQUEST_TEMPLATE.md    # PR checklist
+├── packages/
+│   └── traceon/                    # Standalone CLI (`npx traceon-analyzer`)
+│       ├── src/analyzer/           # Local AST scanner, parser, graph, impact core
+│       ├── src/cli/                # CLI entrypoint & terminal reporter
+│       ├── src/server/             # Local-only viewer server (127.0.0.1)
+│       ├── src/viewer/             # Bundled React Flow viewer UI
+│       └── build.mjs               # esbuild single-file bundler
+├── public/                         # Brand assets & README screenshots
+├── scripts/                        # Verification & test suites (*.mts)
 ├── src/
-│   ├── app/                        # Next.js App Router pages
-│   │   ├── page.tsx                # Homepage
-│   │   ├── analyze/                # Repository analyzer page
-│   │   ├── dashboard/              # User dashboard
+│   ├── app/                        # Next.js App Router pages & API routes
+│   │   ├── about/                  # About page
+│   │   ├── analyze/                # Repository analysis progress UI
+│   │   ├── dashboard/              # Protected user dashboard
+│   │   ├── docs/                   # Platform documentation page
 │   │   ├── graph/[repoId]/         # Interactive graph viewer
-│   │   ├── profile/                # User profile pages
-│   │   ├── profile-analytics/      # Profile DNA analytics
-│   │   └── api/                    # Backend API routes
-│   │       ├── analyze/            # Repo analysis endpoints
-│   │       └── profile/[username]/ # Profile DNA endpoints
-│   │
-│   ├── components/
-│   │   ├── graph/                  # Graph visualization components
-│   │   ├── home/                   # Homepage components
-│   │   ├── profile/                # Profile page components
-│   │   │   ├── ProfileLandingHero
-│   │   │   ├── ProfileDashboard
-│   │   │   ├── DomainExpertise
-│   │   │   ├── SkillsGrid
-│   │   │   ├── TechStack
-│   │   │   ├── EngineeringDNA
-│   │   │   ├── CodeQualityReport
-│   │   │   ├── SquadMatcher
-│   │   │   └── RepositoriesList
-│   │   ├── dashboard/              # Dashboard components
-│   │   └── layout/                 # Layout components
-│   │
+│   │   ├── home/                   # Main landing experience
+│   │   ├── login/ & signup/        # Authentication flows
+│   │   ├── privacy/ & terms/       # Legal policy pages
+│   │   ├── profile/                # Account settings & /profile/[username] DNA view
+│   │   ├── profile-analytics/      # Profile DNA entry page
+│   │   ├── repo/                   # Repository analyzer entry page
+│   │   └── api/                    # REST API route handlers
+│   ├── components/                 # UI components (graph, home, profile, dashboard, layout)
 │   └── lib/
-│       ├── analyzer/               # Core analysis logic
-│       └── graph/                  # Graph utility functions
-│
-├── docs/                           # Documentation files
-├── public/                         # Static assets
-├── scripts/                        # Helper/build scripts
-├── types/                          # TypeScript type definitions
-├── workers/                        # Worker threads for repo parsing
-├── .env.example                    # Environment variable template
-├── package.json                    # Project dependencies
-├── next.config.ts                  # Next.js configuration
-└── README.md                       # Project overview
+│       ├── analyzer/               # Clone, scan, parse, workspace, graph, impact, importance
+│       ├── profile/                # GitHub fetcher, deepScan, manifestClassifier, CURISM, DNA synthesizer
+│       ├── db/                     # MongoDB connection & Mongoose models
+│       ├── auth.ts                 # NextAuth config
+│       └── rate-limit.ts           # Upstash Redis rate limiting
+├── workers/                        # Worker thread script for parallel AST parsing
+├── CODE_OF_CONDUCT.md
+├── LICENSE                         # MIT License
+├── SECURITY.md
+├── SUPPORT.md
+└── README.md
 ```
 
 ---
@@ -106,19 +105,19 @@ Copy `.env.example` to `.env.local`:
 cp .env.example .env.local
 ```
 
-Then fill in each value:
-
-| Variable | Description | Example |
-|---|---|---|
-| `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://user:pass@cluster.mongodb.net/traceon?retryWrites=true` |
-| `NEXTAUTH_SECRET` | Random secret, minimum 32 characters | `supersecretrandomstring123456789` |
-| `NEXTAUTH_URL` | Your local development URL | `http://localhost:3000` |
-| `GITHUB_ID` | GitHub OAuth App Client ID | `your_github_oauth_app_id` |
-| `GITHUB_SECRET` | GitHub OAuth App Client Secret | `your_github_oauth_app_secret` |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID | `your_google_client_id` |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret | `your_google_client_secret` |
-| `GROQ_API_KEY` | Groq API key for LLM analysis | `your_groq_api_key` |
-| `GITHUB_TOKEN` | GitHub Personal Access Token (optional) | `your_github_personal_access_token` |
+| Variable | Required | Description |
+| --- | :---: | --- |
+| `MONGODB_URI` | Yes | MongoDB Atlas connection string |
+| `NEXTAUTH_SECRET` | Yes | Random secret (minimum 32 chars, e.g. `openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | Yes | Local app URL (`http://localhost:3000`) |
+| `GITHUB_ID` / `GITHUB_SECRET` | Optional | GitHub OAuth App credentials |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth Client credentials |
+| `GITHUB_TOKEN` | Recommended | GitHub Personal Access Token (raises API rate limits for Profile DNA & deep scans) |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis credentials for distributed rate limiting |
+| `BLOB_READ_WRITE_TOKEN` | Optional | Vercel Blob token for avatar/asset storage |
+| `GROQ_API_KEY` | Optional | Enables Llama 3.3 70B in Traceon AI codebase chat (`/api/ai/chat`) |
+| `CEREBRAS_API_KEY` | Optional | Enables Llama 3.1 8B in Traceon AI codebase chat |
+| `GEMINI_API_KEY` | Optional | Enables Google Gemini models in Traceon AI codebase chat |
 
 ---
 
@@ -126,146 +125,86 @@ Then fill in each value:
 
 ### Prerequisites
 
-Make sure you have these installed:
+- **Node.js** ≥ 18 (CI runs Node 20)
+- **npm** ≥ 9
+- **Git**
+- A free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster (required for persistent web features)
 
-- Node.js >= 18
-- npm >= 9
-- Git
-- A free MongoDB Atlas account
-- A free Groq API key (required for Profile DNA)
-
----
-
-### Step 1 — Clone the Repository
+### Steps
 
 ```bash
-git clone https://github.com/Rishabhworkspace/Traceon.git
+git clone https://github.com/rishabhx29/Traceon.git
 cd Traceon
 npm install
 cp .env.example .env.local
-```
-
----
-
-### Step 2 — MongoDB Atlas Setup
-
-1. Go to [mongodb.com](https://mongodb.com) and sign up free
-2. Click **"Create a New Project"**
-3. Click **"Build a Database"** → choose **Free tier (M0)**
-4. Create a **username and password** — save these!
-5. Go to **Network Access** → **Add IP Address** → enter `0.0.0.0/0`
-6. Click **"Connect"** → **"Drivers"** → copy the connection string:
-   ```
-   mongodb+srv://<user>:<password>@cluster.mongodb.net/traceon?retryWrites=true
-   ```
-7. Replace `<user>` and `<password>` with your credentials
-8. Paste as `MONGODB_URI` in `.env.local`
-
----
-
-### Step 3 — GitHub OAuth App Setup
-
-1. Go to GitHub → Profile Picture → **Settings**
-2. Scroll down → **Developer Settings** → **OAuth Apps**
-3. Click **"New OAuth App"** and fill in:
-   - **Application name:** `Traceon Local`
-   - **Homepage URL:** `http://localhost:3000`
-   - **Callback URL:** `http://localhost:3000/api/auth/callback/github`
-4. Click **Register Application**
-5. Copy **Client ID** → paste as `GITHUB_ID`
-6. Click **"Generate a new client secret"** → copy immediately → paste as `GITHUB_SECRET`
-
----
-
-### Step 4 — Google OAuth Setup
-
-1. Go to [console.cloud.google.com](https://console.cloud.google.com)
-2. Create a new project (top-left dropdown → **New Project**)
-3. Go to **APIs & Services** → **OAuth consent screen** → select **External** → Save
-4. Go to **Credentials** → **Create Credentials** → **OAuth Client ID**
-5. Choose **Web Application**
-6. Under **Authorized redirect URIs** add:
-   ```
-   http://localhost:3000/api/auth/callback/google
-   ```
-7. Copy **Client ID** → paste as `GOOGLE_CLIENT_ID`
-8. Copy **Client Secret** → paste as `GOOGLE_CLIENT_SECRET`
-
----
-
-### Step 5 — Groq API Key (Required for Profile DNA)
-
-1. Go to [console.groq.com](https://console.groq.com) and sign up free
-2. Go to **API Keys** → **Create API Key**
-3. Copy the key → paste as `GROQ_API_KEY` in `.env.local`
-
-> This powers the LLM-based Engineering DNA analysis using Llama 3.3 70B.
-
----
-
-### Step 6 — Run the Project
-
-```bash
+# Fill in your credentials in .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser ✅
+Open [http://localhost:3000](http://localhost:3000).
+
+> **Tip:** To configure GitHub OAuth locally, set the callback URL to `http://localhost:3000/api/auth/callback/github`. For Google OAuth, use `http://localhost:3000/api/auth/callback/google`.
+
+---
+
+## Working on the CLI (`packages/traceon`)
+
+The CLI is bundled with esbuild into a single executable file (`packages/traceon/dist/cli.js`):
+
+```bash
+npm run build:cli
+node packages/traceon/dist/cli.js . --no-open
+```
+
+When changing analyzer or viewer code that affects both web and CLI, please keep the shared behavior consistent and verify the bundle rebuilds cleanly.
+
+---
+
+## Verification & Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run lint` | Run ESLint across the repo |
+| `npm run build` | Run the production Next.js build |
+| `npm run check:analysis` | Run analyzer & profile scoring verification script (`scripts/verify-analysis.mts`) |
+| `npm run build:cli` | Bundle the standalone `traceon-analyzer` CLI |
 
 ---
 
 ## Branching Strategy
 
-**Never work directly on `main`.** Always create a new branch:
+Please avoid pushing feature work directly to `main`. Use descriptive branch prefixes:
 
-| Branch Prefix | Use For |
-|---|---|
-| `feature/` | New features |
+| Prefix | Use For |
+| --- | --- |
+| `feat/` | New features |
 | `fix/` | Bug fixes |
-| `docs/` | Documentation changes |
+| `refactor/` | Code restructuring without behavior changes |
+| `docs/` | Documentation and policy updates |
+| `chore/` | Dependencies, tooling, CI/CD |
 
-**Examples:**
-```bash
-git checkout -b docs/add-contributing-md
-git checkout -b feature/squad-matcher-ui
-git checkout -b fix/graph-node-overlap
-```
+Example:
 
-Keep your branch up to date with main:
 ```bash
+git checkout -b feat/your-feature
 git fetch origin
 git rebase origin/main
 ```
 
 ---
 
-## Before You Submit a PR 
-
-- [ ] I created a new branch (not working on `main`)
-- [ ] My branch is up to date with `main`
-- [ ] I ran `npm install` with no errors
-- [ ] The project runs locally without errors (`npm run dev`)
-- [ ] My changes only cover what the assigned issue asks for
-- [ ] I tested my changes manually in the browser
-- [ ] My commit message clearly describes what I did
-- [ ] I linked the related issue number in my PR description
-
----
-
 ## Submitting a PR
 
-1. Push your branch:
+1. Push your branch to your fork (or repo branch if you have write access):
    ```bash
    git push origin your-branch-name
    ```
-2. Go to the Traceon GitHub repository
-3. Click the yellow **"Compare & pull request"** banner
-4. Write a clear title (e.g. `docs: add CONTRIBUTING.md`)
-5. In the description write `Closes #25` to auto-link the issue
-6. Click **"Create Pull Request"** 
-
----
+2. Open a Pull Request against `main` using the [PR template](./.github/PULL_REQUEST_TEMPLATE.md).
+3. Link the related issue (e.g., `Closes #123`).
+4. Ensure `npm run lint` and `npm run build` pass locally (and `npm run check:analysis` / `npm run build:cli` where applicable).
+5. CodeRabbit and the maintainer will review your PR — respond to feedback cleanly.
 
 ## Need Help?
 
-If you're stuck, comment on the issue you're assigned to and tag the maintainer.
-We're happy to help new contributors! 
+See [SUPPORT.md](./SUPPORT.md) or comment on the issue you're working on.

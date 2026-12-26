@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/rishabhx29/Traceon/security/advisories/new
+    about: Please do not disclose security vulnerabilities in public issues.
+  - name: Traceon Documentation
+    url: https://traceon.vercel.app/docs
+    about: Read usage guides for the web platform, graph viewer, and CLI.
+  - name: Support & Troubleshooting
+    url: https://github.com/rishabhx29/Traceon/blob/main/SUPPORT.md
+    about: Quick help, CLI diagnostics, and community links.

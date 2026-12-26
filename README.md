@@ -1,171 +1,184 @@
 <div align="center">
 
-<img src="public/logo.png" alt="Traceon" width="120" />
+<img src="public/logo.png" alt="Traceon logo" width="96" />
 
 # Traceon
 
+**Codebase Intelligence & Deterministic Engineering DNA Platform**
+
 [![npm version](https://img.shields.io/npm/v/traceon-analyzer?style=flat-square&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/traceon-analyzer)
 [![npm downloads](https://img.shields.io/npm/dt/traceon-analyzer?style=flat-square&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/traceon-analyzer)
-![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/rishabhx29/Traceon?utm_source=oss&utm_medium=github&utm_campaign=rishabhx29%2FTraceon&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
+[![CodeRabbit Reviews](https://img.shields.io/coderabbit/prs/github/rishabhx29/Traceon?utm_source=oss&utm_medium=github&utm_campaign=rishabhx29%2FTraceon&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit)](https://coderabbit.ai)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
 
-**Two powerful lenses. One unified platform.**
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![React Flow](https://img.shields.io/badge/React_Flow-FF0072?style=flat-square&logo=react&logoColor=white)
 
-[![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://mongodb.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![React Flow](https://img.shields.io/badge/React_Flow-FF0072?style=flat-square&logo=react&logoColor=white)](https://reactflow.dev/)
-[![Groq](https://img.shields.io/badge/Groq_Llama_3.3-F54E00?style=flat-square&logo=meta&logoColor=white)](https://groq.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[Overview](#overview) · [Screenshots](#screenshots) · [CLI](#traceon-cli) · [What's New](#recent-highlights) · [Getting Started](#getting-started) · [Architecture](#architecture) · [API](#api-reference) · [Policies](#open-source-governance--policies)
 
-[Features](#features) · [CLI](#traceon-cli) · [Getting Started](#getting-started) · [Architecture](#architecture) · [API Reference](#api-reference) · [Roadmap](#roadmap)
-
-[Live Demo](https://traceon.vercel.app) · [npm Package](https://www.npmjs.com/package/traceon-analyzer) · [Report Bug](https://github.com/rishabhx29/Traceon/issues) · [Request Feature](https://github.com/rishabhx29/Traceon/issues)
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the setup guide and contribution guidelines.
+[Live App](https://traceon.vercel.app) · [Documentation](https://traceon.vercel.app/docs) · [npm Package](https://www.npmjs.com/package/traceon-analyzer) · [Report Bug](https://github.com/rishabhx29/Traceon/issues/new/choose) · [Security Policy](./SECURITY.md)
 
 </div>
-
-## About
-
-You just joined a team, inherited a monorepo, or found an open-source project you want to contribute to. Step one is always the same: figure out what depends on what, which files are load-bearing, and whether the person who wrote it actually knows what they're doing. That usually takes days of reading code. Traceon does it in seconds.
-
-It is a unified analysis platform that maps any codebase into an interactive dependency graph and decodes any GitHub developer's engineering capability through LLM-powered analysis — built for open-source contributors navigating unfamiliar repositories, developers onboarding onto new teams, engineering leads evaluating architecture health, and hiring managers who need signal beyond résumés and star counts.
-
-It ships in two forms, sharing the same analysis core:
-
-| | Traceon Web | Traceon CLI |
-|---|---|---|
-| **Install** | Hosted / self-hosted Next.js app | `npx traceon-analyzer` — nothing to install |
-| **Input** | GitHub URL or ZIP upload | Any local directory |
-| **Requires** | MongoDB, API keys (for full features) | Node.js ≥ 18 only |
-| **Best for** | Persistent dashboards, history, Profile DNA, AI chat | One-shot local analysis, CI pipelines, offline use |
-| **Privacy** | Code is cloned and parsed server-side | Code never leaves your machine |
-
-### The three tools
-
-**Repository Analyzer (web)** — Paste any GitHub URL (or upload a ZIP). Traceon clones the repository, spawns worker threads to parse every source file into an Abstract Syntax Tree via the TypeScript Compiler API, constructs a full dependency graph, and renders it as an interactive force-directed visualization in your browser. Select any node to see its impact score (0–100), blast radius, and circular dependency chains. Compare architectural snapshots across commit history with visual red/green diffs. Export the graph as PNG, SVG, PDF, or a standalone HTML viewer you can drop into a wiki.
-
-**Traceon CLI — analyze any local codebase in seconds** — No signup, no database, no server required. Run one command inside any project:
-
-```bash
-npx traceon-analyzer
-```
-
-It scans your project, parses every source file into an AST, builds the dependency graph, and prints a metrics report — then launches a local interactive graph viewer in your browser. Everything runs 100% locally; your code never leaves your machine. Full usage in the [CLI section](#traceon-cli) below.
-
-**Profile DNA Checker** — Enter any GitHub username. Traceon fetches their public repositories, language byte distributions, recent commits, and README samples — then feeds the raw telemetry into Groq's Llama 3.3 70B model with a rigorous staff-engineer rubric. The result is a multi-dimensional "Engineering DNA" dashboard: six scored axes (Reliability, Security, Maintainability, Uniqueness, Influence, Contribution), an archetype classification, a domain radar chart, a code quality report with strengths and weaknesses, and a Squad Matcher that lets you paste your team's required tech stack to get an instant compatibility percentage.
 
 <div align="center">
-  <img src="public/graph-demo.png" alt="Traceon — Interactive dependency graph with impact analysis" width="90%" />
+  <img src="public/screenshots/home-hero.png" alt="Traceon Act 1 hero — Every codebase is a timeline" width="100%" />
   <br />
-  <sub>Repository Analyzer — interactive dependency graph with impact analysis panel</sub>
+  <sub>Traceon web experience — interactive timeline hero with instant <code>npx traceon-analyzer</code> CLI access</sub>
 </div>
+
+---
+
+## Overview
+
+Understanding an unfamiliar codebase or evaluating engineering quality shouldn't take days of manual spelunking. **Traceon** combines AST-powered architecture analysis, evidence-based blast radius scoring, and deterministic developer profiling in one open-source platform.
+
+Traceon ships in two forms sharing the same analysis core:
+
+| | Traceon Web | Traceon CLI (`traceon-analyzer`) |
+| :--- | :--- | :--- |
+| **Run / Install** | Hosted at [traceon.vercel.app](https://traceon.vercel.app) or self-host | `npx traceon-analyzer` (zero install) |
+| **Input** | GitHub URL or ZIP archive | Any local directory |
+| **Requirements** | MongoDB Atlas (optional keys for OAuth / AI chat) | Node.js >= 18 only |
+| **Best for** | Persistent dashboards, commit diffs, AI chat, Profile DNA | Offline local inspection, monorepos, CI JSON reports |
+| **Data Handling** | Ephemeral parsing; raw source code is not retained | 100% local; viewer binds strictly to `127.0.0.1` |
+
+---
+
+## Screenshots
+
+### Repository Analyzer & Impact Analysis
+
+| Entry & Analysis Terminal | Interactive Dependency Graph & Blast Radius |
+| :---: | :---: |
+| <img src="public/screenshots/repo-analyzer.png" alt="Traceon Repository Analyzer entry page" width="100%" /> | <img src="public/graph-demo.png" alt="Traceon interactive dependency graph with impact analysis panel" width="100%" /> |
+
+### Deterministic Profile DNA & Standalone CLI Viewer
+
+| Profile DNA / CURISM Scoring Dashboard | Local CLI Viewer (`npx traceon-analyzer`) |
+| :---: | :---: |
+| <img src="public/screenshots/profile-sample.png" alt="Traceon Profile DNA CURISM dashboard" width="100%" /> | <img src="public/screenshots/cli-viewer.png" alt="Traceon standalone CLI interactive graph viewer" width="100%" /> |
+
+---
+
+## Recent Highlights
+
+- **Deterministic Hybrid Profile DNA Engine** — Replaced external LLM calls for developer scoring with an in-process static analysis engine featuring AST metrics (McCabe cyclomatic complexity, Halstead maintainability index 0–100, error-handling ratio, security smell detection), multi-ecosystem manifest classification (`package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`) across 8 technical domains, and evidence-calibrated CURISM/ACID scoring.
+- **Evidence-Based Critical Module Ranking** — New `importance.ts` scorer ranks critical modules from observed entry-point and dependency evidence with cycle-safe BFS traversal and dampening for test/generated files.
+- **Standalone CLI (`traceon-analyzer` / `traceon`)** — Zero-config local AST analyzer and bundled React Flow viewer published on npm, with `--json` output for CI pipelines and monorepo workspace boundary detection.
+- **Redesigned Timeline Experience & Platform Pages** — New Act 1 WebGL particle canvas and hero, dedicated auth layouts (`/login`, `/signup`), and public `/about`, `/docs`, `/privacy`, `/terms`, and `sitemap.xml` pages.
+- **Multi-Provider Traceon AI Chat** — Authenticated, rate-limited `/api/ai/chat` endpoint supporting Groq (`llama-3.3-70b-versatile`), Cerebras (`llama3.1-8b`), and Google Gemini (`gemini-2.5-flash` / `gemini-2.5-pro` / `gemini-1.5-*`) models with live graph context.
+- **Expanded Multi-Language Scanning** — Broader file extension coverage including TypeScript, JavaScript, Vue, Svelte, Astro, Python, Go, Java, Kotlin, Rust, Ruby, PHP, C#, and Swift (with AST import resolution for JS/TS/TSX/JSX and Python/Go parsing).
 
 ---
 
 ## Traceon CLI
 
-The fastest way to use Traceon — one command, zero install, zero config:
+Run Traceon inside any repository with zero install and zero config:
 
 ```bash
 npx traceon-analyzer
 ```
 
-Point it at any project directory. It analyzes the codebase locally (same scanner → parser → graph → impact core as the web app), prints a metrics report to your terminal, and opens an interactive graph viewer in your browser. **Your code never leaves your machine** — analysis runs entirely in local Node.js processes, and the viewer binds to `127.0.0.1` only.
+You can also invoke it via the short `traceon` binary alias when installed globally or as a dev dependency (`npm i -D traceon-analyzer`).
 
-### Usage
-
-```bash
-npx traceon-analyzer                       # analyze current directory + open viewer
-npx traceon-analyzer ./packages/api        # analyze a subdirectory
-npx traceon-analyzer --json > report.json  # machine-readable output for CI
-npx traceon-analyzer --no-open --port 5000 # custom port, no auto browser open
-npx traceon-analyzer --help                # all options
-```
-
-### Options
-
-| Flag | Description |
-|------|-------------|
-| `path` | Directory to analyze (default: current directory) |
-| `--json` | Print machine-readable JSON report to stdout and exit (no viewer) |
-| `--no-open` | Start the viewer server but don't open the browser |
-| `--port <n>` | Preferred port for the local viewer (default `4323`; auto-increments if busy) |
-| `--help`, `-h` | Show help |
-
-### What you get
-
-**Terminal report** — file counts, dependency density, file type distribution, critical modules (most depended-upon files), and circular dependency chains — in under a second for small projects, seconds for large monorepos.
-
-**Interactive viewer** (`http://localhost:4323`) — a local-only web app with:
-
-- Force-directed dependency graph (React Flow, dark theme) with nodes color-coded by type
-- Click any file to see its **impact score (0–100)**, risk level, and blast radius — every direct and transitive dependent lights up
-- Search to filter files by name or path
-- Circular dependency detection
-- Workspace / monorepo package boundaries
-
-### JSON mode (CI-friendly)
-
-`--json` emits a single JSON document with the full graph — nodes (type, LOC, imports, exports, in/out degree), edges, and metrics (critical modules, circular cycles, file type distribution, workspace info). Ideal for CI pipelines and scripts:
+### Common Commands
 
 ```bash
-npx traceon-analyzer --json > report.json
+npx traceon-analyzer                        # Analyze current directory & launch local viewer
+npx traceon-analyzer ./packages/api         # Analyze a specific subdirectory
+npx traceon-analyzer --json > report.json   # Emit machine-readable JSON for CI / scripts
+npx traceon-analyzer --no-open --port 5000  # Start viewer without opening the browser
+npx traceon-analyzer --help                 # Show all CLI flags
 ```
 
-### Requirements & install
+### Sample Terminal Report
 
-- Node.js ≥ 18
-- Published as [`traceon-analyzer`](https://www.npmjs.com/package/traceon-analyzer) on npm — `npx` works with no install; `npm i -D traceon-analyzer` works for pinned CI usage
+```text
+  traceon - analyzed src in 0.4s
+  --------------------------------------------------------------
+
+  Files            19
+  Dependencies     28
+  Density          1.47 edges / file
+
+  File types
+    ts     ######################## 13
+    tsx    ########### 6
+
+  Critical modules (most depended-upon files)
+    analyzer/types.ts                              11 importers
+    viewer/App.tsx                                 1 importers
+    server/server.ts                               1 importers
+
+  --------------------------------------------------------------
+
+  Starting local viewer...
+
+  o Viewer ready -> http://localhost:4399
+  Press Ctrl+C to stop.
+```
 
 > [!TIP]
-> The CLI lives in [`packages/traceon`](./packages/traceon) and is built with esbuild into a single bundled file — no transitive runtime deps for consumers. To build it from this repo: `npm run build:cli` at the root.
+> The CLI lives in [`packages/traceon`](./packages/traceon) and is bundled into a single executable file with esbuild. Build it locally with `npm run build:cli`. See [`packages/traceon/README.md`](./packages/traceon/README.md) for full CLI documentation.
 
 ---
 
-## Features
+## Core Capabilities
 
 ### Repository Analyzer
+- **AST-Powered Dependency Parsing** — Uses the TypeScript Compiler API in parallel worker threads rather than regex matching, plus Python and Go parsing support.
+- **Interactive Graph & Inspection** — Force-directed React Flow graph with Dagre layout, search, filtering, role color-coding, and per-file LOC/import/export inspection.
+- **Impact Analysis & Blast Radius** — Reverse BFS calculates direct and transitive dependents, weighted risk score (0–100), and criticality tier (Low / Moderate / Critical).
+- **Circular Dependency Detection** — Automatically identifies and surfaces `A -> B -> C -> A` dependency cycles.
+- **Monorepo & Workspace Support** — Detects npm, pnpm, yarn, and Lerna workspaces and visualizes cross-package boundaries.
+- **Time-Travel Commit Diffs** — Compare architectural snapshots across commit history.
+- **Exports** — Export graphs as PNG, SVG, PDF, or a standalone interactive HTML viewer (`/api/export/static-html`).
+- **Traceon AI Chat** — Optional multi-provider architectural Q&A grounded in your analyzed dependency graph.
 
-- **AST-powered analysis** — Uses the TypeScript Compiler API for proper AST parsing, not regex or string matching.
-- **Interactive dependency graph** — Force-directed graph with zoom, pan, search, and filter via React Flow. Nodes are color-coded by type.
-- **Impact analysis engine** — Select any file to see its impact score (0–100), risk level, direct/transitive dependents, and visual blast radius.
-- **Circular dependency detection** — Automatically flags `A → B → C → A` loops that cause build issues.
-- **Time Travel & Architectural Diffs** — View the graph at different commit hashes with visual red/green edge diffs.
-- **Monorepo / Workspace Support** — Visualizes cross-package dependencies for Turborepo, Nx, and Lerna projects.
-- **Traceon AI (Codebase Chat)** — Chat with your codebase architecture, ask about component relationships, and auto-generate architecture summaries.
-- **High-Resolution & HTML Exports** — Export your graph as PNG, SVG, PDF, or a standalone interactive HTML viewer.
-- **Multiple ingestion methods** — Paste a GitHub URL or upload a ZIP archive.
-- **Dashboard & metrics** — Track analyzed repositories, file counts, dependency density, critical modules, and architectural heatmaps.
+### Profile DNA & CURISM Analytics
+- **Deterministic Quality Scoring** — Evaluates observable signals from GitHub repositories with zero external LLM dependency for profile scoring (`schemaVersion` cached for 24h in MongoDB).
+- **6-Axis CURISM Breakdown** — Reliability, Security, Maintainability, Influence, Contribution, and Uniqueness, backed by AST complexity, test-to-code ratio, CI/lint hygiene, lockfile presence, and security smell scans.
+- **Manifest Intelligence** — Parses `package.json`, `requirements.txt`, `go.mod`, and `Cargo.toml` across 8 domains: *AI & Machine Learning*, *Backend & APIs*, *Databases & Storage*, *DevOps & Cloud*, *Frontend & UI*, *Security & Auth*, *Systems & Tooling*, and *Testing & Quality*.
+- **Developer Archetype & Engineering DNA** — Classifies primary/secondary engineering archetypes and generates strengths, weaknesses, and architecture maturity narratives.
+- **Squad Matcher** — Paste a target tech stack to evaluate compatibility against verified repository evidence.
 
-### Profile DNA Checker
+### Platform & Security
+- **Authentication** — Email/password credentials, GitHub OAuth, Google OAuth, and JWT sessions via NextAuth.js.
+- **Rate Limiting & Guardrails** — Upstash Redis rate limiting and strict payload size validation on AI and analysis endpoints.
+- **Zero Source Retention** — Uploaded archives and cloned repositories are parsed in ephemeral storage and purged after graph construction.
 
-- **Engineering DNA analysis** — Enter any GitHub username to decode true engineering capability from public commits — not self-reported skills.
-- **LLM-powered assessment** — Raw GitHub telemetry is fed into Groq's Llama 3.3 70B model, which evaluates code against a rigorous staff-engineer rubric.
-- **6-axis scoring radar** — Scores across Reliability, Security, Maintainability, Uniqueness, Influence, and Contribution (each 0–100), each with a one-sentence explanation.
-- **Archetype classification** — Assigns a developer archetype (e.g., "Fullstack Architect", "Frontend Visionary", "Systems Engineer").
-- **Domain DNA Map** — Visualizes capabilities across Frontend, Backend, DevOps, Data Science, and Security as an interactive radar chart.
-- **Tech Stack Volumes** — Analyzes exact byte counts across languages for true proficiency signal instead of language listing.
-- **Code Quality Report** — Detailed strengths/weaknesses and an Engineering DNA breakdown: Problem Solving, Architecture Maturity, and Documentation quality.
-- **Squad Matcher** — Paste your team's required tech stack to get a % compatibility score showing verified capabilities and missing skills.
-- **Commit Hygiene evaluation** — Inspects recent commit message quality and README clarity.
-- **24-hour result caching** — Analysis results are cached in MongoDB, so repeat lookups on the same username are instant.
-- **Trending profiles marquee** — Quick-launch analysis on prominent open-source developers.
+---
 
-### Traceon CLI
+## Architecture
 
-- **Zero-install usage** — `npx traceon-analyzer` works with nothing but Node.js ≥ 18.
-- **100% local & offline** — analysis runs entirely on your machine; the viewer binds to `127.0.0.1` only.
-- **Terminal metrics report** — file type distribution, critical modules, and circular dependency chains printed as ASCII charts.
-- **Interactive local viewer** — same React Flow graph experience, served from a single bundled CLI file.
-- **JSON export for CI** — `--json` emits the full graph for pipelines and scripts.
-- **Monorepo-aware** — detects npm/pnpm/yarn workspaces and annotates package boundaries.
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│                           Client (React 19)                          │
+│  Timeline Hero  ·  Repo Analyzer  ·  Graph Viewer  ·  Profile DNA    │
+├──────────────────────────────────────────────────────────────────────┤
+│                       Next.js 16 (App Router)                        │
+│       Server Components  ·  REST API Routes  ·  Auth Middleware      │
+├──────────────────────────────────┬───────────────────────────────────┤
+│       Repository Pipeline        │   Deterministic Profile Pipeline  │
+│  Clone/ZIP -> Scan -> Worker AST │  GitHub Git Trees -> Deep Scan    │
+│  -> Graph/Importance -> Impact   │  -> Manifests -> CURISM & DNA     │
+├──────────────────────────────────┴───────────────────────────────────┤
+│                       Persistence & Edge Services                    │
+│       MongoDB Atlas (Mongoose)  ·  Upstash Redis  ·  Vercel Blob     │
+└──────────────────────────────────────────────────────────────────────┘
+```
 
-### Platform
+### Impact Scoring Tiers
 
-- **Authentication** — Email/password, GitHub OAuth, Google OAuth, JWT sessions, and guest mode.
-- **User profile settings** — Manage account details in the dedicated `/profile` settings page.
+| Risk Level | Score | Meaning |
+| :--- | :---: | :--- |
+| **Critical** | `60–100` | High blast radius — changes affect many direct or transitive dependents |
+| **Moderate** | `30–59` | Shared module — review downstream consumers before refactoring |
+| **Low** | `0–29` | Isolated leaf or utility module — lower risk to modify |
 
 ---
 
@@ -173,13 +186,12 @@ npx traceon-analyzer --json > report.json
 
 ### Prerequisites
 
-- **Node.js** ≥ 18
-- **npm** ≥ 9
+- **Node.js** >= 18 (CI runs Node.js 20)
+- **npm** >= 9
+- **Git**
 - **MongoDB Atlas** cluster (free tier works)
-- **Groq API Key** — free at [console.groq.com](https://console.groq.com) (required for Profile DNA)
-- **Git** installed locally
 
-### Setup
+### Installation
 
 ```bash
 git clone https://github.com/rishabhx29/Traceon.git
@@ -188,194 +200,98 @@ npm install
 cp .env.example .env.local
 ```
 
-Edit `.env.local` with your credentials:
+Configure `.env.local`:
 
 ```env
-# Database
+# Required — Database & Auth
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/traceon
-
-# NextAuth
 NEXTAUTH_SECRET=your_random_secret_minimum_32_chars
 NEXTAUTH_URL=http://localhost:3000
 
-# GitHub OAuth
+# Optional — OAuth Providers
 GITHUB_ID=your_github_oauth_app_id
 GITHUB_SECRET=your_github_oauth_app_secret
-
-# Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# Groq (for Profile DNA analysis)
-GROQ_API_KEY=your_groq_api_key
-
-# GitHub Token (optional — raises API rate limits for Profile DNA and Repo cloning)
+# Recommended — Raises GitHub API rate limits for Profile DNA & deep scans
 GITHUB_TOKEN=your_github_personal_access_token
-```
 
-> [!TIP]
-> Generate a secure NextAuth secret with `openssl rand -base64 32`
+# Optional — Rate limiting & Blob storage
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+BLOB_READ_WRITE_TOKEN=
+
+# Optional — Traceon AI codebase chat providers (/api/ai/chat)
+GROQ_API_KEY=
+CEREBRAS_API_KEY=
+GEMINI_API_KEY=
+```
 
 > [!NOTE]
-> `GITHUB_TOKEN` is optional but strongly recommended for production. Without it, GitHub's public API rate limit (60 req/hr) can block profile lookups for busy deployments.
+> `GROQ_API_KEY`, `CEREBRAS_API_KEY`, and `GEMINI_API_KEY` are only required if you want to enable the optional **Traceon AI** codebase chat endpoint. **Profile DNA & CURISM scoring run deterministically without any LLM API key.**
 
-### Run
+> [!TIP]
+> Generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`.
+
+### Development & Verification Scripts
 
 ```bash
-npm run dev
+npm run dev              # Start Next.js dev server at http://localhost:3000
+npm run lint             # Run ESLint
+npm run build            # Run production build
+npm run check:analysis   # Verify deterministic analyzer & profile scoring
+npm run build:cli        # Bundle standalone traceon-analyzer CLI
 ```
-
-Open [http://localhost:3000](http://localhost:3000) — you're live.
-
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         Client (React)                          │
-│  Landing Page → Analyzer UI → Graph Viewer → Profile DNA        │
-├─────────────────────────────────────────────────────────────────┤
-│                      Next.js App Router                         │
-│  Server Components │ API Routes │ Server Actions                │
-├──────────────────────────────┬──────────────────────────────────┤
-│      Repository Pipeline     │       Profile DNA Pipeline       │
-│  Clone → Scan → Parse (WT)   │  GitHub Fetch → LLM Analysis     │
-│  → Build Graph               │  → Cache → DNA Dashboard         │
-├──────────────────────────────┴──────────────────────────────────┤
-│                           Data Layer                            │
-│  MongoDB Atlas │ Mongoose ODM │ Connection Pooling              │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Repository Analysis pipeline
-
-1. **Clone** — `simple-git` clones the repo to a temp directory.
-2. **Scan** — Walks the file tree, filters source files, ignores `node_modules`.
-3. **Parse** — Spawns worker threads for parallel AST parsing via the TypeScript Compiler API. Extracts imports, exports, functions, classes, and LOC.
-4. **Build graph** — Resolves import paths into nodes + edges. Calculates dependency density, in/out degree, and critical modules. Detects circular dependencies via DFS.
-5. **Visualize** — Renders with React Flow using Dagre layout, custom color-coded nodes, animated edges, and interactive inspection panels.
-
-### Profile DNA pipeline
-
-1. **GitHub Fetch** — Hits the GitHub REST API to collect repositories, language byte counts, recent commits, and README snippets.
-2. **LLM Execution** — Sends a structured payload to Groq's `llama-3.3-70b-versatile` model with a detailed staff-engineer rubric prompt.
-3. **Schema validation** — Parses and validates the JSON response against a strict Zod schema before persisting.
-4. **Cache & serve** — Saves the result to MongoDB. Subsequent requests within 24 hours are served from cache instantly.
-
-### Impact scoring
-
-The impact engine uses reverse BFS traversal to quantify how much damage a change to any file could cause:
-
-| Risk Level | Score  | Meaning                                 |
-|------------|--------|-----------------------------------------|
-| Critical   | 60–100 | Changing this file breaks many things   |
-| Moderate   | 30–59  | Proceed with caution                    |
-| Low        | 0–29   | Safe to modify                          |
-
----
-
-## Tech Stack
-
-| Layer      | Technology                     | Why                                              |
-|------------|--------------------------------|--------------------------------------------------|
-| Framework  | Next.js 16 (App Router)        | Server Components, API routes, streaming         |
-| Language   | TypeScript 5                   | Type safety across the full stack                |
-| Styling    | Tailwind CSS v4                | CSS-first config, custom design tokens           |
-| Graph      | React Flow (@xyflow/react)     | Best-in-class graph rendering                    |
-| Layout     | Dagre                          | Hierarchical graph layout algorithm              |
-| Database   | MongoDB Atlas + Mongoose       | Flexible document model for graph & profile data |
-| Auth       | NextAuth.js                    | GitHub, Google, Credentials providers            |
-| Parsing    | TypeScript Compiler API        | Production-grade AST parsing                     |
-| Cloning    | simple-git                     | Lightweight Git operations                       |
-| LLM        | Groq Llama 3.3 70B (via Vercel AI SDK) | Fast, structured Profile DNA generation |
-| Animation  | Framer Motion                  | Physics-based UI animations                      |
-| Icons      | Lucide React                   | Clean, consistent icon set                       |
 
 ---
 
 ## Project Structure
 
-```
-src/
-├── app/                          # Next.js App Router pages & API routes
-│   ├── page.tsx                  # Landing page
-│   ├── analyze/                  # Repository analysis progress UI
-│   ├── dashboard/                # User dashboard (protected)
-│   ├── graph/[repoId]/           # Interactive graph viewer
-│   ├── profile/                  # Profile settings (/profile) & DNA viewer (/profile/[username])
-│   ├── profile-analytics/        # Profile analytics page
-│   └── api/                      # REST endpoints
-│       ├── analyze/              # Repository analysis routes
-│       ├── profile/[username]/   # Profile DNA API
-│       └── ...
-│
-├── components/
-│   ├── graph/                    # Graph visualization (CustomNode, ImpactPanel, etc.)
-│   ├── home/                     # Landing page sections (incl. InteractiveShowcase)
-│   ├── profile/                  # All Profile DNA components
-│   │   ├── ProfileLandingHero    # Username search entry point
-│   │   ├── ProfileDashboardView  # Tabbed dashboard (Overview, Squad, Skills, …)
-│   │   ├── DomainExpertise       # 6-axis radar / score cards
-│   │   ├── SkillsGrid            # AI-extracted skills by domain
-│   │   ├── TechStack             # Language breakdown with byte volumes
-│   │   ├── EngineeringDNA        # Problem solving / architecture / docs narrative
-│   │   ├── CodeQualityReport     # Strengths & weaknesses traits
-│   │   ├── SquadMatcher          # Stack compatibility checker
-│   │   └── RepositoriesList      # Top repositories browser
-│   ├── dashboard/                # Dashboard widgets
-│   └── layout/                   # Navbar, Footer, ErrorBoundary
-│
-├── lib/
-│   ├── analyzer/                 # Clone, scan, parse, pipeline orchestration
-│   │   └── graph/                # Graph builder + impact scoring
-│   ├── profile/                  # Profile DNA logic
-│   │   ├── githubFetcher.ts      # GitHub API data aggregation
-│   │   ├── analyzer.ts           # Groq LLM prompt + Zod validation
-│   │   └── service.ts            # Cache-aware orchestration service
-│   ├── auth.ts                   # NextAuth configuration
-│   └── db/                       # MongoDB connection + Mongoose models
-│
-└── workers/
-    └── parse-worker.js           # Worker thread for CPU-intensive AST parsing
-
-packages/
-└── traceon/                      # Standalone CLI (npx traceon-analyzer)
-    ├── src/cli/                  # CLI entry, arg parsing, terminal report
-    ├── src/analyzer/             # Local analyzer core (scan → parse → graph → impact)
-    ├── src/server/               # Local-only viewer server (port 4323)
-    ├── src/viewer/               # Bundled React Flow viewer UI
-    └── build.mjs                 # esbuild bundling (single-file CLI + embedded viewer)
+```text
+Traceon/
+├── .github/                  # PR template and issue forms
+├── packages/traceon/         # Standalone CLI package (traceon-analyzer)
+├── public/                   # Brand assets and README screenshots
+├── scripts/                  # Verification & unit test suites (*.mts)
+├── src/
+│   ├── app/                  # Next.js App Router pages & REST API routes
+│   ├── components/           # UI modules (graph, home, profile, dashboard, layout)
+│   └── lib/
+│       ├── analyzer/         # Clone, scan, AST parse, workspace, graph, impact, importance
+│       ├── profile/          # GitHub fetcher, deepScan, manifestClassifier, CURISM, DNA
+│       ├── db/               # MongoDB connection & Mongoose models
+│       ├── auth.ts           # NextAuth configuration
+│       └── rate-limit.ts     # Upstash Redis rate limiting
+├── workers/                  # Worker thread entry for parallel AST parsing
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── SECURITY.md
+└── SUPPORT.md
 ```
 
 ---
 
 ## API Reference
 
-### Repository Analysis
-
 | Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `POST` | `/api/analyze` | Optional | Start repository analysis |
-| `POST` | `/api/analyze/upload` | Optional | Upload ZIP for analysis |
-| `GET`  | `/api/graph/:repoId` | Session | Fetch graph data |
-| `GET`  | `/api/impact/:repoId` | Session | Fetch impact analysis |
-| `GET`  | `/api/dashboard` | Required | User dashboard data |
-| `GET`  | `/api/repository/:id` | Session | Repository status |
-
-### Profile DNA
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `GET`  | `/api/profile/:username` | Public | Run or retrieve cached DNA analysis |
-
-### Auth & User
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `POST` | `/api/auth/signup` | Public | User registration |
-| `GET`  | `/api/user/profile` | Required | Get user profile |
-| `PUT`  | `/api/user/profile` | Required | Update user profile |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/api/analyze` | Optional | Start analysis from a GitHub repository URL |
+| `POST` | `/api/analyze/upload` | Optional | Upload a ZIP archive for ephemeral analysis |
+| `GET` | `/api/graph/:repoId` | Session | Fetch dependency graph nodes, edges, and metrics |
+| `GET` | `/api/impact/:repoId` | Session | Fetch impact analysis and critical module ranking |
+| `GET` | `/api/architecture/:repoId` | Session | Fetch architectural summary & workspace insights |
+| `GET` | `/api/refactor/:repoId` | Session | Fetch evidence-based refactoring suggestions |
+| `POST` | `/api/export/static-html` | Session | Export standalone interactive HTML graph viewer |
+| `POST` | `/api/ai/chat` | Required | Rate-limited streaming AI chat grounded in repo graph |
+| `GET` | `/api/dashboard` | Required | Fetch authenticated user's analyzed repositories |
+| `GET` | `/api/repository/:id` | Session | Fetch repository analysis status |
+| `GET` | `/api/profile/:username` | Public | Run or retrieve cached deterministic Profile DNA |
+| `GET` | `/api/stats` | Public | Platform usage statistics |
+| `POST` | `/api/auth/signup` | Public | Register a credentials account |
+| `GET` / `PUT` | `/api/user/profile` | Required | Read or update user profile |
+| `GET` | `/api/ping` | Public | Health check |
 
 ---
 
@@ -383,46 +299,56 @@ packages/
 
 ### Vercel (Recommended)
 
-1. Push to GitHub.
+1. Push your fork or repository to GitHub.
 2. Import the project in the [Vercel Dashboard](https://vercel.com/new).
-3. Add all environment variables from `.env.example` (plus `GROQ_API_KEY` and optionally `GITHUB_TOKEN`) in project settings.
-4. Deploy — Vercel auto-detects Next.js.
+3. Add your environment variables from `.env.example` (plus any optional AI chat keys).
+4. Deploy — Vercel automatically builds Next.js 16.
 
 > [!IMPORTANT]
-> Whitelist `0.0.0.0/0` in MongoDB Atlas Network Access for Vercel's dynamic egress IPs.
+> Allowlist `0.0.0.0/0` (or Vercel's egress IP ranges) in MongoDB Atlas Network Access so serverless functions can connect.
 
-> [!NOTE]
-> Worker threads used by the repository parser are fully compatible with Vercel's Node.js runtime. No extra configuration is required.
+---
+
+## Open Source Governance & Policies
+
+Traceon is open-source software maintained in public. All community participation and usage are governed by the following documents:
+
+| Document | Description |
+| :--- | :--- |
+| [LICENSE](./LICENSE) | MIT License — copyright, permissions, and warranty disclaimer |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Local setup, branching conventions, verification checks, and PR workflow |
+| [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | Contributor Covenant v2.1 community standards and enforcement guidelines |
+| [SECURITY.md](./SECURITY.md) | Supported versions, zero-retention architecture, and private vulnerability reporting |
+| [SUPPORT.md](./SUPPORT.md) | Documentation links, CLI diagnostics, and how to get help |
+| [Privacy Policy](https://traceon.vercel.app/privacy) | Zero source-code retention, OAuth token handling, and data deletion rights |
+| [Terms of Service](https://traceon.vercel.app/terms) | Acceptable use, fair rate limits, IP ownership, and analytical disclaimer |
 
 ---
 
 ## Roadmap
 
-- [x] Repository cloning & file scanning
-- [x] TypeScript AST parsing with Worker Threads
-- [x] Dependency graph construction & rendering
-- [x] Impact analysis engine
-- [x] User dashboard with metrics
-- [x] GitHub & Google OAuth
-- [x] ZIP upload support
-- [x] Circular dependency detection
-- [x] Traceon AI (Codebase chat & refactoring suggestions)
-- [x] Time-travel architectural commit history & diffs
-- [x] Monorepo & workspace graph visualization
-- [x] Export graph as PNG/SVG/PDF and Interactive HTML
-- [x] **Profile DNA Checker** — LLM-powered engineering analysis from public GitHub data
-- [x] **Squad Matcher** — Stack compatibility scoring for hiring & team-building
-- [x] **Traceon CLI** — `npx traceon-analyzer` analyzes any local codebase offline with an interactive viewer
+- [x] GitHub URL & ZIP archive ingestion
+- [x] TypeScript Compiler API AST parsing with worker threads
+- [x] Interactive dependency graph & blast radius impact engine
+- [x] Evidence-based critical module ranking (`importance.ts`)
+- [x] Circular dependency detection & monorepo/workspace support
+- [x] Time-travel architectural diffs
+- [x] PNG, SVG, PDF, and standalone interactive HTML exports
+- [x] Multi-provider Traceon AI codebase chat
+- [x] Deterministic Hybrid Profile DNA & CURISM scoring engine
+- [x] Squad Matcher stack compatibility checker
+- [x] Standalone `traceon-analyzer` CLI with offline viewer & `--json` CI mode
+- [x] Public `/about`, `/docs`, `/privacy`, `/terms`, and open-source governance policies
 - [ ] VS Code extension
-- [ ] Multi-language support (Python, Go, Rust)
-- [ ] Team collaboration features
+- [ ] Deeper AST import resolution for Python, Go, and Rust
+- [ ] Team collaboration & shared architecture workspaces
 
 ---
 
 <div align="center">
 
-**Built by [Rishabh](https://github.com/rishabhx29)**
+Built by [Rishabh](https://github.com/rishabhx29) · Open-source under the [MIT License](./LICENSE)
 
-*Traceon — Because understanding code, and the people who write it, shouldn't require reading all of it.*
+*Because understanding code—and the people who build it—shouldn't require reading all of it.*
 
 </div>

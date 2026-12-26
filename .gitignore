@@ -52,7 +52,9 @@ next-env.d.ts
 /trae/
 /.trae/
 /docs/
-/.github/
+/.github/*
+!/.github/ISSUE_TEMPLATE/
+!/.github/PULL_REQUEST_TEMPLATE.md
 
 # throwaway / test files
 test-api.mjs
