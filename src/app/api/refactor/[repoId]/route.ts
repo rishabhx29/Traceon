@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/db/connection';
 import AnalysisResult from '@/lib/db/models/AnalysisResult';
-import Repository from '@/lib/db/models/Repository';
 import { generateRefactoringSuggestions } from '@/lib/analyzer/graph/refactor';
-
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { authorizeRepoAccess } from '@/lib/auth/repo-access';
 
 export async function GET(
     req: Request,
@@ -13,22 +9,9 @@ export async function GET(
 ) {
     try {
         const resolvedParams = await params;
-        const { searchParams } = new URL(req.url);
-        const clientSessionId = searchParams.get('sessionId');
-
-        await dbConnect();
-        const session = await getServerSession(authOptions);
-
-        const repo = await Repository.findById(resolvedParams.repoId).lean();
-        if (!repo) {
-            return NextResponse.json({ message: 'Repository not found' }, { status: 404 });
-        }
-
-        const isAuthenticatedRow = repo.userId?.toString() === session?.user?.id;
-        const isGuestRow = repo.sessionId && repo.sessionId === clientSessionId;
-
-        if (!isAuthenticatedRow && !isGuestRow) {
-            return NextResponse.json({ message: 'Unauthorized access to repository data' }, { status: 401 });
+        const auth = await authorizeRepoAccess(resolvedParams.repoId, req);
+        if (!auth.ok) {
+            return auth.response;
         }
 
         const analysis = await AnalysisResult.findOne({ repositoryId: resolvedParams.repoId }).lean();
