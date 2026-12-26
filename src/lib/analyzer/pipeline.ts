@@ -77,6 +77,7 @@ export async function runAnalysisPipeline(repoId: string, repoPath: string, repo
         await Repository.findByIdAndUpdate(repoId, {
             status: 'complete',
             analyzedAt: new Date(),
+            ...(commits[0]?.sha ? { commitHash: commits[0].sha } : {}),
         });
 
     } catch (err: unknown) {

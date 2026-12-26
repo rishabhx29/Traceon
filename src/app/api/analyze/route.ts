@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/db/connection';
 import Repository from '@/lib/db/models/Repository';
 import { cloneRepository } from '@/lib/analyzer/clone';
+import { fetchRecentCommits } from '@/lib/analyzer/github';
 import { runAnalysisPipeline } from '@/lib/analyzer/pipeline';
 import { v4 as uuidv4 } from 'uuid';
 import { rateLimit } from '@/lib/rate-limit';
@@ -59,12 +60,21 @@ export async function POST(req: Request) {
         const sessionId = session?.user?.id ? null : (clientSessionId || uuidv4());
         const userId = session?.user?.id || null;
 
-        const existing = await Repository.findOne({
+        // Check latest commit SHA so stale cached analyses are refreshed when a repo updates
+        const latestCommits = await fetchRecentCommits(owner, name, 1);
+        const latestCommitHash = latestCommits[0]?.sha ?? null;
+
+        const cacheQuery: Record<string, unknown> = {
             repoUrl,
             userId,
             status: 'complete',
             analysisVersion: 2,
-        });
+        };
+        if (latestCommitHash) {
+            cacheQuery.commitHash = latestCommitHash;
+        }
+
+        const existing = await Repository.findOne(cacheQuery);
         if (existing) {
             return NextResponse.json({
                 success: true,
@@ -80,6 +90,7 @@ export async function POST(req: Request) {
             name,
             owner,
             status: 'pending',
+            commitHash: latestCommitHash,
             analysisVersion: 2,
             sessionId,
         });
