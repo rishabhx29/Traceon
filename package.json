@@ -26,7 +26,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.4.1",
     "@xyflow/react": "^12.10.1",
-    "adm-zip": "^0.5.16",
+    "adm-zip": "^0.6.1",
     "ai": "^6.0.115",
     "animejs": "^4.5.0",
     "bcryptjs": "^3.0.3",
