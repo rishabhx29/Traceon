@@ -1,23 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+const MAX_EXPORT_NODES = 5000;
+const MAX_EXPORT_EDGES = 20000;
+
 export async function POST(req: NextRequest) {
     try {
         const { graphData, repoName } = await req.json();
 
-        if (!graphData || !graphData.nodes) {
+        if (!graphData || !Array.isArray(graphData.nodes)) {
             return NextResponse.json({ error: 'Invalid graph data' }, { status: 400 });
         }
 
-        const nodes = graphData.nodes || [];
-        const edges = graphData.edges || [];
-        const metrics = graphData.metrics || {};
+        const nodes = graphData.nodes;
+        const edges = Array.isArray(graphData.edges) ? graphData.edges : [];
+        const metrics = graphData.metrics && typeof graphData.metrics === 'object' ? graphData.metrics : {};
 
-        const htmlContent = generateStaticHTML(nodes, edges, metrics, repoName || 'Untitled');
+        if (nodes.length > MAX_EXPORT_NODES || edges.length > MAX_EXPORT_EDGES) {
+            return NextResponse.json({ error: 'Graph payload exceeds export size limit' }, { status: 413 });
+        }
+
+        const rawName = typeof repoName === 'string' && repoName.trim() ? repoName.trim() : 'Untitled';
+        const safeFilenamePart = rawName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'Untitled';
+        const htmlContent = generateStaticHTML(nodes, edges, metrics, rawName);
 
         return new NextResponse(htmlContent, {
             headers: {
                 'Content-Type': 'text/html; charset=utf-8',
-                'Content-Disposition': `attachment; filename="traceon-${repoName || 'graph'}-viewer.html"`,
+                'Content-Disposition': `attachment; filename="traceon-${safeFilenamePart}-viewer.html"`,
             },
         });
     } catch (error) {
@@ -313,11 +322,33 @@ function calculateViewBox() {
 
 function showTooltip(ev, node) {
     const tt = document.getElementById('tooltip');
-    tt.innerHTML = '<div class="tt-title">' + node.label + '</div>'
-        + '<div class="tt-row"><span class="tt-key">Type</span><span class="tt-val">' + node.type + '</span></div>'
-        + '<div class="tt-row"><span class="tt-key">Lines</span><span class="tt-val">' + node.loc + '</span></div>'
-        + '<div class="tt-row"><span class="tt-key">In-Degree</span><span class="tt-val">' + node.inDegree + '</span></div>'
-        + '<div class="tt-row"><span class="tt-key">Out-Degree</span><span class="tt-val">' + node.outDegree + '</span></div>';
+    tt.textContent = '';
+
+    const title = document.createElement('div');
+    title.className = 'tt-title';
+    title.textContent = String(node.label ?? '');
+    tt.appendChild(title);
+
+    const rows = [
+        ['Type', String(node.type ?? '')],
+        ['Lines', String(node.loc ?? 0)],
+        ['In-Degree', String(node.inDegree ?? 0)],
+        ['Out-Degree', String(node.outDegree ?? 0)],
+    ];
+    for (const [k, v] of rows) {
+        const row = document.createElement('div');
+        row.className = 'tt-row';
+        const keyEl = document.createElement('span');
+        keyEl.className = 'tt-key';
+        keyEl.textContent = k;
+        const valEl = document.createElement('span');
+        valEl.className = 'tt-val';
+        valEl.textContent = v;
+        row.appendChild(keyEl);
+        row.appendChild(valEl);
+        tt.appendChild(row);
+    }
+
     tt.style.display = 'block';
     tt.style.left = (ev.clientX + 12) + 'px';
     tt.style.top = (ev.clientY + 12) + 'px';
