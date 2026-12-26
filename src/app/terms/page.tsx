@@ -54,7 +54,7 @@ export default function TermsPage() {
                                 <strong className="text-text-1">You own your code.</strong> Traceon does not claim any ownership, copyright, or licensing rights over the source code, repositories, or architectures you analyze. Any exported artifacts (SVG diagrams, PNG renders, PDF summaries, interactive HTML bundles) are your sole property.
                             </p>
                             <p>
-                                Traceon’s web client and visualization algorithms are open-source and governed by permissive licensing (Apache 2.0 / MIT).
+                                Traceon’s web client and visualization algorithms are open-source and governed by the MIT License.
                             </p>
                         </div>
                     </div>
