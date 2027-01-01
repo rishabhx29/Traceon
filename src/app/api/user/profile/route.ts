@@ -92,16 +92,21 @@ export async function POST(req: Request) {
 
     // GitHub username update
     if (githubUsername !== undefined) {
-      if (
-        githubUsername !== "" &&
-        (typeof githubUsername !== "string" || githubUsername.length > 39)
-      ) {
+      if (typeof githubUsername !== "string") {
         return NextResponse.json(
           { message: "Invalid GitHub username" },
           { status: 400 },
         );
       }
-      user.githubUsername = githubUsername === "" ? undefined : githubUsername;
+      const trimmedHandle = githubUsername.trim().replace(/^@/, "");
+      const githubUsernameRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
+      if (trimmedHandle !== "" && !githubUsernameRegex.test(trimmedHandle)) {
+        return NextResponse.json(
+          { message: "Invalid GitHub username" },
+          { status: 400 },
+        );
+      }
+      user.githubUsername = trimmedHandle === "" ? undefined : trimmedHandle;
     }
 
     // Name update
@@ -123,7 +128,7 @@ export async function POST(req: Request) {
 
       const imageSizeBytes = Buffer.byteLength(image, "utf8");
 
-      if (imageSizeBytes > 8 * 1024 * 1024) {
+      if (imageSizeBytes > 5 * 1024 * 1024) {
         return NextResponse.json(
           { message: "Image must be under 5MB." },
           { status: 413 },
@@ -136,6 +141,20 @@ export async function POST(req: Request) {
         const imageUrl = await uploadAvatar(image, user._id.toString());
         user.image = imageUrl;
       } else {
+        try {
+          const parsedUrl = new URL(image);
+          if (parsedUrl.protocol !== "https:") {
+            return NextResponse.json(
+              { message: "Avatar URL must use HTTPS" },
+              { status: 400 },
+            );
+          }
+        } catch {
+          return NextResponse.json(
+            { message: "Invalid avatar URL" },
+            { status: 400 },
+          );
+        }
         user.image = image;
       }
     }

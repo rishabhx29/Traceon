@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { FileText, X, Loader2, Copy, Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 
 interface ArchitecturePanelProps {
     repoId: string;
@@ -20,7 +21,9 @@ export default function ArchitecturePanel({ repoId, isOpen, onToggle }: Architec
         if (!isOpen || markdown) return;
         let cancelled = false;
 
-        fetch(`/api/architecture/${repoId}`)
+        fetch(`/api/architecture/${repoId}`, {
+            headers: withGuestSessionHeaders(),
+        })
             .then(res => res.json())
             .then(data => {
                 if (cancelled) return;

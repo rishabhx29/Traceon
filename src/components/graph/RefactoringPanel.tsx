@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Wrench, X, Loader2, AlertTriangle, AlertCircle, ArrowRight, TrendingUp, Link2 } from 'lucide-react';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 
 interface GodObject {
     nodeId: string;
@@ -51,7 +52,9 @@ export default function RefactoringPanel({ repoId, isOpen, onToggle, onHighlight
         if (!isOpen || data) return;
         let cancelled = false;
 
-        fetch(`/api/refactor/${repoId}`)
+        fetch(`/api/refactor/${repoId}`, {
+            headers: withGuestSessionHeaders(),
+        })
             .then(res => res.json())
             .then(result => {
                 if (cancelled) return;

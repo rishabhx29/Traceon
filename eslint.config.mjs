@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".agents/**",
+    "packages/traceon/dist/**",
+    "public/**",
     "docs/**",
     "scripts/**",
     "Reference_components/**",
@@ -20,6 +23,13 @@ const eslintConfig = defineConfig([
     "lenis/**",
     "required/**",
   ]),
+  {
+    files: ["packages/traceon/**"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Shield, AlertTriangle, TrendingUp, ChevronDown, ChevronUp, Zap, ArrowRight, X } from 'lucide-react';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 
 interface ImpactResult {
     targetNodeId: string;
@@ -54,7 +55,9 @@ export default function ImpactPanel({
     // Fetch full report on mount
     const fetchFullReport = useCallback(async () => {
         try {
-            const res = await fetch(`/api/impact/${repoId}`);
+            const res = await fetch(`/api/impact/${repoId}`, {
+                headers: withGuestSessionHeaders(),
+            });
             const data = await res.json();
             if (data.success) {
                 setFullReport(data.data.report);
@@ -84,7 +87,9 @@ export default function ImpactPanel({
         setLoading(true);
         setActiveTab('single');
         try {
-            const res = await fetch(`/api/impact/${repoId}?nodeId=${nodeId}`);
+            const res = await fetch(`/api/impact/${repoId}?nodeId=${encodeURIComponent(nodeId)}`, {
+                headers: withGuestSessionHeaders(),
+            });
             const data = await res.json();
             if (data.success) {
                 setNodeImpact(data.data);

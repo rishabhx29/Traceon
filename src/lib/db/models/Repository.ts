@@ -10,6 +10,7 @@ export interface IRepository extends Document {
     fileCount: number;
     analyzedAt: Date | null;
     errorMessage: string | null;
+    commitHash: string | null;
     analysisVersion: number;
     createdAt: Date;
     updatedAt: Date;
@@ -58,6 +59,10 @@ const RepositorySchema = new Schema<IRepository>(
             type: String,
             default: null,
         },
+        commitHash: {
+            type: String,
+            default: null,
+        },
         analysisVersion: {
             type: Number,
             default: 1,
@@ -71,6 +76,7 @@ const RepositorySchema = new Schema<IRepository>(
 RepositorySchema.index({ userId: 1 });
 RepositorySchema.index({ sessionId: 1 });
 RepositorySchema.index({ userId: 1, status: 1 });
+RepositorySchema.index({ repoUrl: 1, userId: 1, status: 1, analysisVersion: 1, commitHash: 1 });
 
 const Repository: Model<IRepository> =
     mongoose.models.Repository || mongoose.model<IRepository>('Repository', RepositorySchema);

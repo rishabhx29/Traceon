@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import dbConnect from '@/lib/db/connection';
 import AnalysisResult from '@/lib/db/models/AnalysisResult';
-import Repository from '@/lib/db/models/Repository';
 import { getCriticalModuleIds } from '@/lib/analyzer/graph/importance';
+import { authorizeRepoAccess } from '@/lib/auth/repo-access';
 
 export async function GET(
     req: Request,
@@ -12,28 +9,11 @@ export async function GET(
 ) {
     try {
         const resolvedParams = await params;
-        await dbConnect();
-
-        // Verify access — user must own the repo or have the session
-        const session = await getServerSession(authOptions);
-        const repo = await Repository.findById(resolvedParams.repoId).lean();
-
-        if (!repo) {
-            return NextResponse.json({ message: 'Repository not found' }, { status: 404 });
+        const auth = await authorizeRepoAccess(resolvedParams.repoId, req);
+        if (!auth.ok) {
+            return auth.response;
         }
-
-        // Allow access if user owns repo, or if repo has a matching guest sessionId
-        const userId = session?.user?.id;
-        const guestSessionId = req.headers.get('x-session-id');
-
-        const isOwner = userId && repo.userId?.toString() === userId;
-        const isGuestOwner = !repo.userId && guestSessionId && repo.sessionId === guestSessionId;
-
-        if (!isOwner && !isGuestOwner) {
-            // Allow public access for now (repos analyzed by URL are semi-public)
-            // Uncomment below to enforce strict access:
-            // return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-        }
+        const { repo } = auth;
 
         // Fetch graph data with lean() for performance
         const analysis = await AnalysisResult.findOne({ repositoryId: resolvedParams.repoId }).lean();

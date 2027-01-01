@@ -2,20 +2,50 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import dbConnect from '@/lib/db/connection';
 import User from '@/lib/db/models/User';
+import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
     try {
+        const ip = req.headers.get('x-forwarded-for') ?? '127.0.0.1';
+        const rateLimitResult = await rateLimit(`signup:${ip}`, 5, 15 * 60 * 1000);
+        if (!rateLimitResult.success) {
+            return NextResponse.json(
+                { message: 'Too many signup attempts. Please try again later.' },
+                {
+                    status: 429,
+                    headers: {
+                        'X-RateLimit-Limit': rateLimitResult.limit.toString(),
+                        'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+                        'X-RateLimit-Reset': rateLimitResult.reset.toString(),
+                    },
+                }
+            );
+        }
+
         const { email, password, name } = await req.json();
 
-        if (!email || !password || !name) {
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            typeof name !== 'string' ||
+            !email.trim() ||
+            !password ||
+            !name.trim()
+        ) {
             return NextResponse.json(
                 { message: 'Missing required fields' },
                 { status: 400 }
             );
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+        const trimmedName = name.trim();
+        if (trimmedName.length > 80) {
+            return NextResponse.json({ message: 'Name is too long' }, { status: 400 });
+        }
+
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
+        if (!emailRegex.test(normalizedEmail)) {
             return NextResponse.json({ message: 'Invalid email format' }, { status: 400 });
         }
 
@@ -37,7 +67,7 @@ export async function POST(req: Request) {
         await dbConnect();
 
         // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({ email: normalizedEmail });
         if (existingUser) {
             return NextResponse.json(
                 { message: 'Email is already registered' },
@@ -51,8 +81,8 @@ export async function POST(req: Request) {
 
         // Create user
         await User.create({
-            email,
-            name,
+            email: normalizedEmail,
+            name: trimmedName,
             passwordHash,
         });
 
