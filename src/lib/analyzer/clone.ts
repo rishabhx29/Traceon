@@ -2,12 +2,15 @@ import path from 'path';
 import os from 'os';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
-import AdmZip from 'adm-zip';
+import { extractZipSafely } from '@/lib/analyzer/zip';
 
 export interface CloneResult {
     repoPath: string;
     cleanup: () => Promise<void>;
 }
+
+const MAX_REMOTE_ZIP_BYTES = 50 * 1024 * 1024; // 50 MB limit for codeload archive
+const CLONE_TIMEOUT_MS = 25_000;
 
 /**
  * Downloads a GitHub repository as a ZIP via codeload.github.com and extracts it.
@@ -16,7 +19,6 @@ export interface CloneResult {
  */
 export async function cloneRepository(repoUrl: string, commit: string = 'HEAD'): Promise<CloneResult> {
     const tempDir = path.join(os.tmpdir(), `traceon-${uuidv4()}`);
-    const tempZip = `${tempDir}.zip`;
 
     try {
         await fs.mkdir(tempDir, { recursive: true });
@@ -32,12 +34,13 @@ export async function cloneRepository(repoUrl: string, commit: string = 'HEAD'):
         const repo = rawRepo.replace(/\.git$/, '');
 
         // Direct download URL — no API calls, no redirects, no rate limits
-        const zipUrl = `https://codeload.github.com/${owner}/${repo}/zip/${commit}`;
+        const zipUrl = `https://codeload.github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/zip/${encodeURIComponent(commit)}`;
 
         console.log(`[Traceon] Downloading: ${zipUrl}`);
 
         const response = await fetch(zipUrl, {
             headers: { 'User-Agent': 'Traceon-Analyzer' },
+            signal: AbortSignal.timeout(CLONE_TIMEOUT_MS),
         });
 
         if (!response.ok) {
@@ -48,29 +51,19 @@ export async function cloneRepository(repoUrl: string, commit: string = 'HEAD'):
             );
         }
 
+        const contentLength = Number(response.headers.get('content-length') ?? 0);
+        if (contentLength > MAX_REMOTE_ZIP_BYTES) {
+            throw new Error(`Repository archive exceeds maximum allowed size (${MAX_REMOTE_ZIP_BYTES / (1024 * 1024)} MB)`);
+        }
+
         const arrayBuffer = await response.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
-        // Write ZIP to temp file, extract safely to prevent Zip Slip, then delete the ZIP
-        await fs.writeFile(tempZip, buffer);
-        const zip = new AdmZip(tempZip);
-        const zipEntries = zip.getEntries();
-
-        for (const entry of zipEntries) {
-            const resolvedPath = path.resolve(tempDir, entry.entryName);
-            // Ensure the resolved extraction path is strictly inside the target directory
-            if (!resolvedPath.startsWith(path.resolve(tempDir) + path.sep)) {
-                throw new Error('Zip Slip path traversal detected');
-            }
-
-            if (entry.isDirectory) {
-                await fs.mkdir(resolvedPath, { recursive: true });
-            } else {
-                await fs.mkdir(path.dirname(resolvedPath), { recursive: true });
-                await fs.writeFile(resolvedPath, entry.getData());
-            }
+        if (buffer.byteLength > MAX_REMOTE_ZIP_BYTES) {
+            throw new Error(`Repository archive exceeds maximum allowed size (${MAX_REMOTE_ZIP_BYTES / (1024 * 1024)} MB)`);
         }
-        await fs.unlink(tempZip).catch(() => { });
+
+        await extractZipSafely(buffer, tempDir);
 
         // GitHub ZIPs contain a single root folder: {repo}-{branch}/
         // Find it and use it as the repo path, or use tempDir if flat
@@ -97,7 +90,6 @@ export async function cloneRepository(repoUrl: string, commit: string = 'HEAD'):
     } catch (error) {
         // Cleanup on failure
         try { await fs.rm(tempDir, { recursive: true, force: true }); } catch { }
-        try { await fs.unlink(tempZip); } catch { }
 
         throw new Error(
             `Failed to clone repository: ${error instanceof Error ? error.message : String(error)}`

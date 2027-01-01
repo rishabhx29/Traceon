@@ -5,16 +5,38 @@ import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/db/connection';
 import Repository from '@/lib/db/models/Repository';
 import { runAnalysisPipeline } from '@/lib/analyzer/pipeline';
+import { extractZipSafely, ZipValidationError } from '@/lib/analyzer/zip';
+import { rateLimit } from '@/lib/rate-limit';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import AdmZip from 'adm-zip';
 
 export const maxDuration = 60;
 
+const MAX_UPLOAD_ZIP_BYTES = 25 * 1024 * 1024; // 25 MB compressed ZIP limit
+
 export async function POST(req: Request) {
+    let extractPath: string | null = null;
     try {
+        // Rate Limiting (5 uploads per minute per IP)
+        const ip = req.headers.get('x-forwarded-for') ?? '127.0.0.1';
+        const rateLimitResult = await rateLimit(`upload:${ip}`, 5, 60 * 1000);
+
+        if (!rateLimitResult.success) {
+            return NextResponse.json(
+                { message: 'Too Many Requests. Please try again later.' },
+                {
+                    status: 429,
+                    headers: {
+                        'X-RateLimit-Limit': rateLimitResult.limit.toString(),
+                        'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+                        'X-RateLimit-Reset': rateLimitResult.reset.toString(),
+                    },
+                }
+            );
+        }
+
         const session = await getServerSession(authOptions);
 
         // Parse the multipart form data
@@ -26,44 +48,33 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'ZIP file is required' }, { status: 400 });
         }
 
-        if (!file.name.endsWith('.zip')) {
+        if (!file.name.toLowerCase().endsWith('.zip')) {
             return NextResponse.json({ message: 'Must be a valid ZIP file' }, { status: 400 });
+        }
+
+        if (file.size > MAX_UPLOAD_ZIP_BYTES) {
+            return NextResponse.json(
+                { message: 'ZIP file must be under 25MB.' },
+                { status: 413 }
+            );
         }
 
         // Convert file to Buffer
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
-        // Prep temp directories
-        const uniqueId = uuidv4();
-        const tempZipPath = path.join(os.tmpdir(), `traceon-upload-${uniqueId}.zip`);
-        const extractPath = path.join(os.tmpdir(), `traceon-repo-${uniqueId}`);
-
-        // Write buffer to temp zip file
-        await fs.mkdir(extractPath, { recursive: true });
-        await fs.writeFile(tempZipPath, buffer);
-
-        // Extract using adm-zip safely to prevent Zip Slip
-        const zip = new AdmZip(tempZipPath);
-        const zipEntries = zip.getEntries();
-
-        for (const entry of zipEntries) {
-            const resolvedPath = path.resolve(extractPath, entry.entryName);
-            // Ensure the resolved extraction path is strictly inside the target directory
-            if (!resolvedPath.startsWith(path.resolve(extractPath) + path.sep)) {
-                throw new Error('Zip Slip path traversal detected');
-            }
-
-            if (entry.isDirectory) {
-                await fs.mkdir(resolvedPath, { recursive: true });
-            } else {
-                await fs.mkdir(path.dirname(resolvedPath), { recursive: true });
-                await fs.writeFile(resolvedPath, entry.getData());
-            }
+        if (buffer.byteLength > MAX_UPLOAD_ZIP_BYTES) {
+            return NextResponse.json(
+                { message: 'ZIP file must be under 25MB.' },
+                { status: 413 }
+            );
         }
 
-        // Remove the temporary zip file now that we extracted it
-        await fs.unlink(tempZipPath).catch(err => console.warn('Failed to delete temp zip:', err));
+        // Prep temp directory and extract safely (Zip-Slip + ZIP-bomb protected)
+        const uniqueId = uuidv4();
+        extractPath = path.join(os.tmpdir(), `traceon-repo-${uniqueId}`);
+        await fs.mkdir(extractPath, { recursive: true });
+        await extractZipSafely(buffer, extractPath);
 
         // Connect to database
         await dbConnect();
@@ -73,7 +84,7 @@ export async function POST(req: Request) {
         const userId = session?.user?.id || null;
 
         // Strip ".zip" for repo name
-        const cleanName = file.name.replace('.zip', '');
+        const cleanName = path.basename(file.name).replace(/\.zip$/i, '') || 'uploaded-repo';
 
         // Create the initial repository record
         const repository = await Repository.create({
@@ -86,19 +97,23 @@ export async function POST(req: Request) {
             sessionId,
         });
 
+        const repoExtractPath = extractPath;
         const cleanupFunction = async () => {
             try {
-                await fs.rm(extractPath, { recursive: true, force: true });
+                await fs.rm(repoExtractPath, { recursive: true, force: true });
             } catch (err) {
                 console.error('Failed to cleanup extracted zip directory', err);
             }
         };
 
+        // Ownership of temp dir transferred to pipeline cleanup
+        extractPath = null;
+
         // Use after() to run the pipeline after the response is sent
         after(async () => {
             try {
                 await dbConnect();
-                await runAnalysisPipeline(repository._id.toString(), extractPath, 'local-upload', cleanupFunction);
+                await runAnalysisPipeline(repository._id.toString(), repoExtractPath, 'local-upload', cleanupFunction);
             } catch (err) {
                 console.error('Background analysis failed for ZIP payload:', err);
                 try {
@@ -118,6 +133,12 @@ export async function POST(req: Request) {
         }, { status: 202 });
 
     } catch (error: unknown) {
+        if (extractPath) {
+            await fs.rm(extractPath, { recursive: true, force: true }).catch(() => { });
+        }
+        if (error instanceof ZipValidationError) {
+            return NextResponse.json({ message: error.message }, { status: error.status });
+        }
         console.error('Analyze upload error:', error);
         const msg = error instanceof Error ? error.message : 'Unknown error';
         return NextResponse.json({ message: 'Internal server error', error: msg }, { status: 500 });

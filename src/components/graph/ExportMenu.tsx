@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { Download, Image, FileImage, FileCode2, Globe, ChevronDown, Check, Loader2, X } from 'lucide-react';
 import { toPng, toSvg } from 'html-to-image';
 import { jsPDF } from 'jspdf';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 
 interface ExportMenuProps {
     repoId: string;
@@ -155,7 +156,9 @@ export default function ExportMenu({ repoId, repoName }: ExportMenuProps) {
     const exportStaticHTML = useCallback(async () => {
         setExporting('html');
         try {
-            const response = await fetch(`/api/graph/${repoId}`);
+            const response = await fetch(`/api/graph/${repoId}`, {
+                headers: withGuestSessionHeaders(),
+            });
             if (!response.ok) throw new Error('Failed to fetch graph data');
             const graphResponse = await response.json();
 

@@ -4,10 +4,13 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { createGroq } from '@ai-sdk/groq';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { getServerSession } from 'next-auth';
+import mongoose from 'mongoose';
 import { authOptions } from '@/lib/auth';
+import { extractGuestSessionId, hasRepoAccess } from '@/lib/auth/repo-access';
 import { rateLimit } from '@/lib/rate-limit';
 import connectDB from '@/lib/db/connection';
 import AnalysisResult from '@/lib/db/models/AnalysisResult';
+import Repository from '@/lib/db/models/Repository';
 import { getCriticalModuleIds } from '@/lib/analyzer/graph/importance';
 
 // Active providers
@@ -53,7 +56,7 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        const { messages, repoId, model } = await req.json();
+        const { messages, repoId, model, sessionId: bodySessionId } = await req.json();
 
         // 0c. Enforce strict character limits on input to prevent token/quota exhaustion
         if (!Array.isArray(messages)) {
@@ -70,11 +73,43 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // 1. Fetch Repository Architecture Context
+        // 1. Verify Repository Ownership & Fetch Architecture Context
         await connectDB();
-        const analysis = await AnalysisResult.findOne({ repositoryId: repoId })
-            .select('metrics nodes edges')
-            .lean();
+        let analysis = null;
+        if (repoId !== undefined && repoId !== null && repoId !== '') {
+            if (typeof repoId !== 'string' || !mongoose.Types.ObjectId.isValid(repoId)) {
+                return new NextResponse(
+                    JSON.stringify({ error: 'Invalid repository ID.' }),
+                    { status: 400, headers: { 'Content-Type': 'application/json' } }
+                );
+            }
+
+            const repo = await Repository.findById(repoId).select('userId sessionId').lean();
+            if (!repo) {
+                return new NextResponse(
+                    JSON.stringify({ error: 'Repository not found.' }),
+                    { status: 404, headers: { 'Content-Type': 'application/json' } }
+                );
+            }
+
+            const allowed = hasRepoAccess({
+                repoUserId: repo.userId?.toString() ?? null,
+                repoSessionId: repo.sessionId ?? null,
+                requestUserId: session.user?.id ?? null,
+                requestSessionId: extractGuestSessionId(req, bodySessionId),
+            });
+
+            if (!allowed) {
+                return new NextResponse(
+                    JSON.stringify({ error: 'Forbidden access to repository context.' }),
+                    { status: 403, headers: { 'Content-Type': 'application/json' } }
+                );
+            }
+
+            analysis = await AnalysisResult.findOne({ repositoryId: repoId })
+                .select('metrics nodes edges')
+                .lean();
+        }
 
         let systemPrompt = `You are Traceon AI, an expert software architecture assistant.\n`;
         systemPrompt += `You are analyzing a codebase dependency graph.\n`;
@@ -154,7 +189,6 @@ export async function POST(req: NextRequest) {
 
         // 4. Stream the response directly to the client
         try {
-            console.log('Sending to AI:', JSON.stringify(recentMessages, null, 2));
             const result = streamText({
                 model: selectedLanguageModel,
                 system: systemPrompt,

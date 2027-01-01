@@ -28,6 +28,7 @@ import ArchitecturePanel from '@/components/graph/ArchitecturePanel';
 import RefactoringPanel from '@/components/graph/RefactoringPanel';
 import WorkspacePanel from '@/components/graph/WorkspacePanel';
 import TimelineSlider from '@/components/graph/TimelineSlider';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 import ExportMenu from '@/components/graph/ExportMenu';
 
 interface APIGraphNode {
@@ -337,7 +338,9 @@ export default function GraphPage() {
 
         async function fetchGraph() {
             try {
-                const res = await fetch(`/api/graph/${repoId}`);
+                const res = await fetch(`/api/graph/${repoId}`, {
+                    headers: withGuestSessionHeaders(),
+                });
                 const data = await res.json();
 
                 if (!res.ok) throw new Error(data.message || 'Failed to load graph');

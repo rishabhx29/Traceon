@@ -86,7 +86,7 @@ export function ProfileLandingHero({ initialUsername = '' }: { initialUsername?:
                     transition={{ duration: 0.5, delay: 0.2 }}
                     className="text-lg md:text-xl text-text-2 max-w-2xl mx-auto mb-12 leading-relaxed font-mono"
                 >
-                    Go beyond star counts. Our LLM-powered engine parses code volumes, architectural choices, and commit hygiene to reveal true capabilities.
+                    Go beyond star counts. Our deterministic engine parses code volumes, architectural choices, AST signals, and commit hygiene to reveal true capabilities.
                 </motion.p>
 
                 {/* Command Center Search Form */}
@@ -102,10 +102,10 @@ export function ProfileLandingHero({ initialUsername = '' }: { initialUsername?:
                         <div className="pl-4 pr-3 flex items-center justify-center text-amber">
                             <Terminal className="w-5 h-5" />
                         </div>
-                        <div className="hidden sm:flex items-center text-text-3 font-mono text-lg mr-2 select-none">
+                        <div className="hidden sm:flex items-center text-text-3 font-mono text-lg mr-2 select-none whitespace-nowrap shrink-0">
                             ~ / profile / 
                         </div>
-                        <div className="sm:hidden flex items-center text-text-3 font-mono text-lg select-none mr-2">
+                        <div className="sm:hidden flex items-center text-text-3 font-mono text-lg select-none mr-2 whitespace-nowrap shrink-0">
                             ~/
                         </div>
                         <label htmlFor="profile-dna-username" className="sr-only">GitHub username to analyze</label>

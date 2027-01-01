@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Send, ChevronDown, Check, Loader2, Maximize2, Minimize2, Sparkles, GitBranch, AlertTriangle, Layers, Zap } from 'lucide-react';
+import { withGuestSessionHeaders } from '@/lib/guest-session';
 
 interface AIChatPanelProps {
     repoId: string;
@@ -84,7 +85,7 @@ export default function AIChatPanel({ repoId }: AIChatPanelProps) {
 
             const response = await fetch('/api/ai/chat', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: withGuestSessionHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     repoId,
                     model: selectedModel,

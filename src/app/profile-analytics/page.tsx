@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 const title = 'Profile DNA Checker — Traceon';
 const description =
-    'Enter any GitHub username to decode true engineering capability: 6-axis DNA scoring, archetype classification, domain radar, and squad compatibility powered by LLM analysis.';
+    'Enter any GitHub username to decode true engineering capability: 6-axis DNA scoring, archetype classification, domain radar, and squad compatibility powered by deterministic AST and manifest analysis.';
 
 export const metadata: Metadata = {
     title,

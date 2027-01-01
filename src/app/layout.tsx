@@ -104,7 +104,7 @@ export default function RootLayout({
               applicationCategory: "DeveloperApplication",
               operatingSystem: "Web",
               description:
-                "Unified analysis platform that maps any codebase into an interactive dependency graph and decodes any GitHub developer's engineering capability through LLM-powered analysis.",
+                "Unified analysis platform that maps any codebase into an interactive dependency graph and decodes any GitHub developer's engineering capability through deterministic engineering analysis.",
               url: baseUrl,
               offers: {
                 "@type": "Offer",
