@@ -227,12 +227,16 @@ export function RepositoriesList({ repositories = [] }: RepositoriesListProps) {
                         {/* Accordion Footer */}
                         <div className="border-t border-stroke/50 bg-surface-0">
                             <button
+                                type="button"
+                                aria-expanded={expandedRepo === repo.name}
+                                aria-controls={`repo-panel-${repo.name}`}
                                 onClick={() => setExpandedRepo(expandedRepo === repo.name ? null : repo.name)}
-                                className="w-full px-5 py-2 flex items-center justify-between text-[11px] uppercase tracking-widest font-mono text-text-3 hover:bg-surface-2 transition-colors focus:outline-none"
+                                className="w-full px-5 py-2 flex items-center justify-between text-[11px] uppercase tracking-widest font-mono text-text-3 hover:bg-surface-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber"
                             >
-                                <span>Security & Quality DNA Check</span>
-                                <span className={`transform transition-transform text-lg leading-none ${expandedRepo === repo.name ? 'rotate-180' : ''}`}>▾</span>
+                                <span>Security & Quality DNA Check<span className="sr-only"> for {repo.name}</span></span>
+                                <span aria-hidden="true" className={`transform transition-transform text-lg leading-none ${expandedRepo === repo.name ? 'rotate-180' : ''}`}>▾</span>
                             </button>
+                            <div id={`repo-panel-${repo.name}`}>
                             <AnimatePresence>
                                 {expandedRepo === repo.name && (
                                     <motion.div
@@ -261,6 +265,7 @@ export function RepositoriesList({ repositories = [] }: RepositoriesListProps) {
                                     </motion.div>
                                 )}
                             </AnimatePresence>
+                            </div>
                         </div>
 
                     </div>
